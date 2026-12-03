@@ -598,6 +598,44 @@ function ReviewVisual() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Agent Passport and IIQ AI sandbox visuals                            */
+/* ------------------------------------------------------------------ */
+
+function AgentPassportVisual() {
+  return (
+    <a className="shot-visual" href="demos/agent-passport/">
+      <img
+        src="img/agent-passport-console.webp"
+        width={1600}
+        height={1058}
+        loading="lazy"
+        alt="Agent Passport review console: an HR onboarding agent's passport, entitlements, and denied tool calls"
+      />
+      <span className="shot-cta mono">OPEN THE LIVE DEMO →</span>
+    </a>
+  );
+}
+
+function IiqSandboxVisual() {
+  return (
+    <div className="code-visual" role="img" aria-label="Seeding the sandbox's demo company, and the AI helper refusing a non-local IdentityIQ">
+      <pre className="code-json">{`$ python3 seed/generate.py
+Wrote 200 people to seed/out/hr.csv and ldap/50-demo-corp.ldif
+# 182 active · 5 on leave · 13 terminated
+# terminated users keep their LDAP accounts
+# svc-legacy: no HR record, member of it-admins`}</pre>
+      <pre className="code-run">{`read-only tools
+  iiq_search  iiq_get  read_log  search_docs  read_doc
+  (no run rule, no import, no aggregation)
+
+> connect to https://iiq.prod.example.com
+Refusing to connect to iiq.prod.example.com: only
+a local sandbox IIQ is allowed.`}</pre>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Content                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -620,6 +658,26 @@ const projects = [
     stack: ['Python', 'ISC Search API', 'Model Context Protocol', 'Claude', '54 tests'],
     links: [{ label: 'GitHub', href: `${GITHUB}/identity-mcp` }],
     Visual: McpReplay,
+  },
+  {
+    id: 'agent-passport',
+    flip: false,
+    tag: 'PERSONAL PROJECT · AI AGENT GOVERNANCE · IIQ',
+    title: 'Agent Passport',
+    blurb: 'A guard that sits between AI agents and the MCP servers they use. Each agent gets a passport with an owner, sponsor, expiry, and entitlements that map to specific tools and argument rules, such as "standard users OU only, never admin groups." The guard holds the real credentials, logs every call, and denies anything the passport does not grant. Sub-agents can never hold more than their parent. A REST API lets IdentityIQ aggregate agents as accounts, so they can be requested, certified, and revoked like any other access.',
+    stack: ['Python', 'Model Context Protocol', 'SQLite audit log', 'REST API for IIQ'],
+    links: [{ label: 'Live demo, sample data', href: 'demos/agent-passport/' }],
+    Visual: AgentPassportVisual,
+  },
+  {
+    id: 'iiq-ai-sandbox',
+    flip: true,
+    tag: 'PERSONAL PROJECT · IDENTITYIQ · LOCAL AI',
+    title: 'IIQ AI sandbox',
+    blurb: 'A local IdentityIQ lab in Docker (Tomcat, MySQL, and a fake LDAP) with a seeded demo company of 200 people and planted audit findings. A read-only AI helper reads the sandbox\'s objects, logs, and javadocs, then explains errors and suggests BeanShell and XML. It cannot run rules, import, or aggregate, and it refuses any IIQ that is not local. Bring your own licensed war; the model runs locally or in your own AWS account.',
+    stack: ['Docker Compose', 'IdentityIQ', 'Python', 'MCP', 'Ollama or Claude on Bedrock'],
+    links: [] as { label: string; href: string }[],
+    Visual: IiqSandboxVisual,
   },
   {
     id: 'isc-transforms',
