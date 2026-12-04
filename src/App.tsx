@@ -2,381 +2,6 @@ import { useEffect, useState } from 'react';
 import './App.css';
 
 /* ------------------------------------------------------------------ */
-/* Identity lifecycle ring (illustrative sample journeys)              */
-/* ------------------------------------------------------------------ */
-
-type SystemId = 'hr' | 'dir' | 'apps' | 'itsm' | 'audit';
-
-// Categories rather than products, so the ring shows the shape of the work.
-// Inner nodes sit between the stage markers on the outer ring.
-const systems: { id: SystemId; abbr: string; label: string; examples: string; angle: number }[] = [
-  { id: 'hr', abbr: 'HR', label: 'HR source', examples: 'Authoritative feed that starts every joiner, mover, and leaver', angle: -54 },
-  { id: 'dir', abbr: 'DIR', label: 'Directories', examples: 'Active Directory, Entra ID', angle: 18 },
-  { id: 'apps', abbr: 'APPS', label: 'Applications', examples: '120+ connected: JDBC, Oracle EBS, Salesforce, SCIM, REST, GitHub', angle: 90 },
-  { id: 'itsm', abbr: 'ITSM', label: 'Ticketing', examples: 'ServiceNow, Cherwell: requests, approvals, manual work', angle: 162 },
-  { id: 'audit', abbr: 'AUDIT', label: 'Audit & analytics', examples: 'Point-in-time reporting, certifications, audit trail', angle: 234 },
-];
-
-const STAGES = ['Onboarding', 'Access & RBAC', 'Access request', 'Transfer', 'Offboarding'];
-
-// added: granted at this stage. kept: carried over. removed: taken away at this
-// stage. eligible: allowed to ask for it, but not holding it.
-type AccessState = 'added' | 'kept' | 'removed' | 'eligible';
-type AccessItem = { system: SystemId; label: string; state: AccessState; note?: string };
-type Stage = { headline: string; detail: string; pace: string; access: AccessItem[] };
-type Journey = { id: string; tab: string; name: string; kind: string; badge: string; stages: Stage[] };
-
-const journeys: Journey[] = [
-  {
-    id: 'employee',
-    tab: 'Employee',
-    name: 'Ana Reyes',
-    kind: 'Platform Engineer',
-    badge: 'AR',
-    stages: [
-      {
-        headline: 'The HR record creates the identity',
-        detail: 'The HR feed creates Ana before her start date and her directory accounts are built automatically. Nobody files a ticket.',
-        pace: 'Ready before day one',
-        access: [
-          { system: 'hr', label: 'HR record', state: 'added' },
-          { system: 'dir', label: 'AD and Entra ID accounts', state: 'added' },
-          { system: 'audit', label: 'Joiner event recorded', state: 'added' },
-        ],
-      },
-      {
-        headline: 'Her role grants birthright access',
-        detail: 'The Platform Engineer role assigns the groups and application access everyone in that job gets. Roles, not one-off grants, so access can be reviewed by role.',
-        pace: 'Assigned by role, not by request',
-        access: [
-          { system: 'dir', label: 'Platform-Eng group', state: 'added' },
-          { system: 'apps', label: 'GitHub team, M365 license', state: 'added' },
-          { system: 'hr', label: 'HR record', state: 'kept' },
-          { system: 'audit', label: 'Role assignment recorded', state: 'added' },
-        ],
-      },
-      {
-        headline: 'She asks for something extra',
-        detail: 'Ana requests production database access. Her manager approves the ticket, the reason is recorded, and the access is provisioned.',
-        pace: 'Approved in hours, with a record',
-        access: [
-          { system: 'itsm', label: 'Request and approval', state: 'added' },
-          { system: 'apps', label: 'Production database', state: 'added' },
-          { system: 'dir', label: 'Platform-Eng group', state: 'kept' },
-          { system: 'audit', label: 'Who approved, and why', state: 'added' },
-        ],
-      },
-      {
-        headline: 'She moves to the Security team',
-        detail: 'The HR change brings Security access and removes Platform access in the same step. Her new manager gets a review of anything she kept.',
-        pace: 'Old access out the same day',
-        access: [
-          { system: 'hr', label: 'Department change', state: 'added' },
-          { system: 'dir', label: 'Security-Analysts group', state: 'added' },
-          { system: 'dir', label: 'Platform-Eng group', state: 'removed' },
-          { system: 'apps', label: 'Production database', state: 'removed' },
-          { system: 'audit', label: 'Transfer review for new manager', state: 'added' },
-        ],
-      },
-      {
-        headline: 'She leaves the company',
-        detail: 'Connected systems are disabled together. Applications that cannot be automated get a deprovisioning ticket, so nothing is missed.',
-        pace: 'All access off within minutes',
-        access: [
-          { system: 'hr', label: 'Termination', state: 'added' },
-          { system: 'dir', label: 'AD and Entra ID accounts', state: 'removed' },
-          { system: 'apps', label: 'All application access', state: 'removed' },
-          { system: 'itsm', label: 'Tickets for manual apps', state: 'added' },
-          { system: 'audit', label: 'Leaver report', state: 'added' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'service',
-    tab: 'Service account',
-    name: 'svc-deploy-bot',
-    kind: 'Non-human identity · GitHub App',
-    badge: 'SVC',
-    stages: [
-      {
-        headline: 'Registered with a purpose and an owner',
-        detail: 'No HR record exists for a service account, so a request names what it is for and who answers for it. No owner, no account.',
-        pace: 'Owner assigned at creation',
-        access: [
-          { system: 'itsm', label: 'Registration request', state: 'added' },
-          { system: 'apps', label: 'GitHub App identity', state: 'added' },
-          { system: 'audit', label: 'Owner on record', state: 'added' },
-        ],
-      },
-      {
-        headline: 'Scoped to its one job',
-        detail: 'A role gives it write on the two repositories it deploys, and nothing else.',
-        pace: 'Least privilege from the start',
-        access: [
-          { system: 'apps', label: 'write on tide-api', state: 'added' },
-          { system: 'apps', label: 'write on docs-site', state: 'added' },
-          { system: 'audit', label: 'Owner on record', state: 'kept' },
-        ],
-      },
-      {
-        headline: 'It needs one more repository',
-        detail: 'Its owner requests a third repository. The access is approved with an end date, and the key keeps rotating on schedule.',
-        pace: 'Approved with an expiry',
-        access: [
-          { system: 'itsm', label: 'Request with end date', state: 'added' },
-          { system: 'apps', label: 'write on billing-service', state: 'added', note: 'until Dec 31' },
-          { system: 'apps', label: 'write on tide-api, docs-site', state: 'kept' },
-        ],
-      },
-      {
-        headline: 'Its owner changes teams',
-        detail: "The owner's HR transfer triggers a handoff. Ownership passes to a named successor the same day, so the account is never orphaned.",
-        pace: 'Never left without an owner',
-        access: [
-          { system: 'hr', label: "Owner's transfer", state: 'added' },
-          { system: 'apps', label: 'Repository access', state: 'kept' },
-          { system: 'audit', label: 'Ownership reassigned', state: 'added' },
-        ],
-      },
-      {
-        headline: 'The pipeline is retired',
-        detail: 'Its key is revoked, its access is removed, and the identity is deleted. Nothing is left to be found later.',
-        pace: 'Key revoked, identity deleted',
-        access: [
-          { system: 'itsm', label: 'Retirement request', state: 'added' },
-          { system: 'apps', label: 'All repository access', state: 'removed' },
-          { system: 'apps', label: 'GitHub App identity', state: 'removed' },
-          { system: 'audit', label: 'Key revocation recorded', state: 'added' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'agent',
-    tab: 'AI agent',
-    name: 'On-call Copilot',
-    kind: 'AI agent · acts for an engineer',
-    badge: 'AI',
-    stages: [
-      {
-        headline: 'Registered with an owner and a sponsor',
-        detail: 'The agent is recorded with its owner, the engineer it acts for, and what it is built on: model, framework, and version.',
-        pace: 'Registered before its first run',
-        access: [
-          { system: 'itsm', label: 'Registration request', state: 'added' },
-          { system: 'audit', label: 'Model, framework, version', state: 'added' },
-        ],
-      },
-      {
-        headline: 'A role sets its ceiling',
-        detail: 'Its role lists what it may ask for. It holds none of it until a task needs it, and it can never exceed its sponsor.',
-        pace: '0 hours of standing access',
-        access: [
-          { system: 'apps', label: 'infra-terraform', state: 'eligible' },
-          { system: 'dir', label: 'read prod resources', state: 'eligible' },
-        ],
-      },
-      {
-        headline: 'Just-in-time access for one task',
-        detail: 'During an incident it requests write on infra-terraform. Its sponsor approves, and the access expires by itself. A second token works once and is then dead.',
-        pace: '15 minutes, then gone',
-        access: [
-          { system: 'itsm', label: 'Sponsor approval', state: 'added' },
-          { system: 'apps', label: 'write on infra-terraform', state: 'added', note: '15 min' },
-          { system: 'dir', label: 'read prod resources', state: 'added', note: 'one use' },
-          { system: 'audit', label: 'Every action logged', state: 'added' },
-        ],
-      },
-      {
-        headline: 'Its model or sponsor changes',
-        detail: 'A new model version, or a sponsor transfer from HR, pauses the agent until its access is reviewed again.',
-        pace: 'Reviewed on change, not on a calendar',
-        access: [
-          { system: 'hr', label: "Sponsor's transfer", state: 'added' },
-          { system: 'apps', label: 'infra-terraform', state: 'eligible', note: 'paused' },
-          { system: 'dir', label: 'read prod resources', state: 'eligible', note: 'paused' },
-          { system: 'audit', label: 'Re-review triggered', state: 'added' },
-        ],
-      },
-      {
-        headline: 'Disabled in one step',
-        detail: 'One switch revokes every live token and blocks new requests. Its activity trail is kept for audit.',
-        pace: 'Off in seconds',
-        access: [
-          { system: 'apps', label: 'infra-terraform', state: 'removed' },
-          { system: 'dir', label: 'read prod resources', state: 'removed' },
-          { system: 'audit', label: 'Trail kept for audit', state: 'kept' },
-        ],
-      },
-    ],
-  },
-];
-
-const RING = { cx: 280, cy: 212, r: 150 };
-const CIRCUMFERENCE = 2 * Math.PI * RING.r;
-const polar = (angle: number, radius: number) => ({
-  x: RING.cx + radius * Math.cos((angle * Math.PI) / 180),
-  y: RING.cy + radius * Math.sin((angle * Math.PI) / 180),
-});
-const STATE_LABEL: Record<AccessState, string> = { added: 'Granted', kept: 'Kept', removed: 'Removed', eligible: 'Can request' };
-
-function LifecycleRing() {
-  const [journey, setJourney] = useState<Journey>(journeys[0]);
-  const [stageIndex, setStageIndex] = useState(0);
-  const [playing, setPlaying] = useState(false);
-  const stage = journey.stages[stageIndex];
-  const last = STAGES.length - 1;
-
-  // Play walks the ring one stage at a time and stops at offboarding.
-  useEffect(() => {
-    if (!playing) return;
-    if (stageIndex >= last) {
-      setPlaying(false);
-      return;
-    }
-    const timer = window.setTimeout(() => setStageIndex((i: number) => i + 1), 2600);
-    return () => window.clearTimeout(timer);
-  }, [playing, stageIndex, last]);
-
-  const goTo = (index: number) => {
-    setPlaying(false);
-    setStageIndex(index);
-  };
-  const pick = (next: Journey) => {
-    setPlaying(false);
-    setJourney(next);
-    setStageIndex(0);
-  };
-  const togglePlay = () => {
-    if (!playing && stageIndex >= last) setStageIndex(0);
-    setPlaying(!playing);
-  };
-
-  // A system is "live" when the identity holds access there at this stage.
-  const systemState = (id: SystemId): 'live' | 'eligible' | 'off' => {
-    const items = stage.access.filter((a: AccessItem) => a.system === id);
-    if (items.some((a: AccessItem) => a.state === 'added' || a.state === 'kept')) return 'live';
-    if (items.some((a: AccessItem) => a.state === 'eligible')) return 'eligible';
-    return 'off';
-  };
-
-  return (
-    <div className="graph-card">
-      <div className="graph-head">
-        <span className="mono">IDENTITY LIFECYCLE · ILLUSTRATION</span>
-        <button className="ring-play mono" onClick={togglePlay}>{playing ? '❚❚ Pause' : '▶ Play'}</button>
-      </div>
-
-      <div className="identity-tabs" role="tablist" aria-label="Identity type">
-        {journeys.map((j) => (
-          <button
-            key={j.id}
-            role="tab"
-            aria-selected={journey.id === j.id}
-            className={`identity-tab ${journey.id === j.id ? 'is-active' : ''}`}
-            onClick={() => pick(j)}
-          >
-            {j.tab}
-          </button>
-        ))}
-      </div>
-
-      <svg className="graph" viewBox="0 0 560 424" role="group" aria-label={`Lifecycle of ${journey.name}`}>
-        <circle className="ring-track" cx={RING.cx} cy={RING.cy} r={RING.r} />
-        <circle
-          className="ring-progress"
-          cx={RING.cx} cy={RING.cy} r={RING.r}
-          strokeDasharray={`${(stageIndex / STAGES.length) * CIRCUMFERENCE} ${CIRCUMFERENCE}`}
-          transform={`rotate(-90 ${RING.cx} ${RING.cy})`}
-        />
-
-        {systems.map((s) => {
-          const at = polar(s.angle, 86);
-          const state = systemState(s.id);
-          return (
-            <g key={s.id} className={`ring-system is-${state}`}>
-              <line x1={RING.cx} y1={RING.cy} x2={at.x} y2={at.y} />
-              <circle cx={at.x} cy={at.y} r="25" />
-              <text x={at.x} y={at.y + 4} textAnchor="middle">{s.abbr}</text>
-              <title>{s.label}</title>
-            </g>
-          );
-        })}
-
-        <g className={`ring-core ${stageIndex === last ? 'is-off' : ''}`}>
-          <circle cx={RING.cx} cy={RING.cy} r="32" />
-          <text x={RING.cx} y={RING.cy + 5} textAnchor="middle">{journey.badge}</text>
-        </g>
-
-        {STAGES.map((label, i) => {
-          const angle = -90 + i * 72;
-          const at = polar(angle, RING.r);
-          const side = Math.cos((angle * Math.PI) / 180);
-          const anchor = Math.abs(side) < 0.2 ? 'middle' : side > 0 ? 'start' : 'end';
-          const labelAt = { x: at.x + (anchor === 'middle' ? 0 : side > 0 ? 26 : -26), y: anchor === 'middle' ? at.y - 28 : at.y + 4 };
-          const status = i === stageIndex ? 'is-current' : i < stageIndex ? 'is-done' : '';
-          return (
-            <g
-              key={label}
-              className={`ring-stage ${status}`}
-              role="button"
-              tabIndex={0}
-              aria-label={`Stage ${i + 1}: ${label}`}
-              aria-pressed={i === stageIndex}
-              onClick={() => goTo(i)}
-              onKeyDown={(e: { key: string; preventDefault: () => void }) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  goTo(i);
-                }
-              }}
-            >
-              <circle cx={at.x} cy={at.y} r="26" className="ring-hit" />
-              <circle cx={at.x} cy={at.y} r="17" className="ring-node" />
-              <text x={at.x} y={at.y + 4} textAnchor="middle" className="ring-number">{i + 1}</text>
-              <text x={labelAt.x} y={labelAt.y} textAnchor={anchor} className="ring-label">{label}</text>
-            </g>
-          );
-        })}
-      </svg>
-
-      <ul className="ring-legend" aria-label="Systems involved at this stage">
-        {systems.map((s) => (
-          <li key={s.id} className={`is-${systemState(s.id)}`} title={s.examples}>
-            <span className="legend-dot" aria-hidden="true" />
-            {s.label}
-          </li>
-        ))}
-      </ul>
-
-      <div className="ring-detail" aria-live="polite">
-        <p className="mono ring-step">STAGE {stageIndex + 1} OF {STAGES.length} · {STAGES[stageIndex].toUpperCase()} · {journey.name}</p>
-        <p className="detail-name">{stage.headline}</p>
-        <p className="ring-text">{stage.detail}</p>
-        <ul className="access-chips">
-          {stage.access.length === 0 && <li className="chip-none">No access yet</li>}
-          {stage.access.map((a: AccessItem) => (
-            <li key={`${a.system}-${a.label}`} className={`chip-${a.state}`}>
-              <span className="chip-state">{STATE_LABEL[a.state]}</span>
-              <span className="access-label">{a.label}</span>
-              {a.note && <em>{a.note}</em>}
-            </li>
-          ))}
-        </ul>
-        <div className="ring-foot">
-          <span className="ring-pace">{stage.pace}</span>
-          <span className="ring-nav">
-            <button onClick={() => goTo(Math.max(0, stageIndex - 1))} disabled={stageIndex === 0} aria-label="Previous stage">←</button>
-            <button onClick={() => goTo(Math.min(last, stageIndex + 1))} disabled={stageIndex === last} aria-label="Next stage">→</button>
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Project visuals (swap for real screenshots when you have them)      */
 /* ------------------------------------------------------------------ */
 
@@ -641,6 +266,32 @@ a local sandbox IIQ is allowed.`}</pre>
 
 const EMAIL = 'petersenpdx@gmail.com';
 const GITHUB = 'https://github.com/petersenpdx';
+// Leave empty to hide the button. Use a public résumé without a home address.
+const RESUME_URL = '';
+const LINKEDIN_URL = '';
+
+// Where an example comes from, so nobody has to guess where ISC was used.
+type Provenance = 'Production' | 'Lab' | 'Personal project';
+function ProvenanceBadge({ kind, scope }: { kind: Provenance; scope?: string }) {
+  const cls = kind === 'Production' ? 'prov-prod' : kind === 'Lab' ? 'prov-lab' : 'prov-personal';
+  return <span className={`prov ${cls}`}>{scope ? `${kind} · ${scope}` : kind}</span>;
+}
+
+function ProfileLinks() {
+  return (
+    <>
+      {RESUME_URL && <a className="button button-ghost" href={RESUME_URL}>View résumé</a>}
+      {LINKEDIN_URL && <a className="button button-ghost" href={LINKEDIN_URL}>LinkedIn</a>}
+    </>
+  );
+}
+
+// Headline proof, all from the GCI IdentityIQ work described under Work.
+const proof = [
+  { figure: '120+', label: 'applications connected and maintained' },
+  { figure: '200+ / 300+', label: 'business and IT roles built' },
+  { figure: '8.1 & 8.2', label: 'IdentityIQ upgrades led' },
+];
 
 const certifications = [
   { name: 'SailPoint Certified IdentityIQ Engineer', status: 'earned' },
@@ -651,6 +302,7 @@ const certifications = [
 const projects = [
   {
     id: 'identity-mcp',
+    provenance: 'Lab' as Provenance,
     flip: true,
     tag: 'OPEN SOURCE · ISC APIS · AI AGENTS',
     title: 'identity-mcp',
@@ -661,6 +313,7 @@ const projects = [
   },
   {
     id: 'agent-passport',
+    provenance: 'Personal project' as Provenance,
     flip: false,
     tag: 'PERSONAL PROJECT · AI AGENT GOVERNANCE · IIQ',
     title: 'Agent Passport',
@@ -671,6 +324,7 @@ const projects = [
   },
   {
     id: 'iiq-ai-sandbox',
+    provenance: 'Personal project' as Provenance,
     flip: true,
     tag: 'PERSONAL PROJECT · IDENTITYIQ · LOCAL AI',
     title: 'IIQ AI sandbox',
@@ -681,6 +335,7 @@ const projects = [
   },
   {
     id: 'isc-transforms',
+    provenance: 'Lab' as Provenance,
     flip: false,
     tag: 'OPEN SOURCE · ISC TRANSFORMS',
     title: 'isc-transforms',
@@ -691,6 +346,7 @@ const projects = [
   },
   {
     id: 'access-review',
+    provenance: 'Lab' as Provenance,
     flip: true,
     tag: 'OPEN SOURCE · CERTIFICATIONS · AI-ASSISTED',
     title: 'access-review',
@@ -701,6 +357,7 @@ const projects = [
   },
   {
     id: 'aquasite',
+    provenance: 'Personal project' as Provenance,
     flip: false,
     tag: 'PERSONAL PROJECT · FULL STACK',
     title: 'AquaSite',
@@ -713,27 +370,15 @@ const projects = [
 
 // IIQ experience mapped to its Identity Security Cloud counterpart.
 const iscMap = [
-  { iiq: 'Applications and connectors', isc: 'Sources', mine: '120+ applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services' },
-  { iiq: 'Identity mappings and attribute rules', isc: 'Identity profiles and transforms', mine: 'Attribute logic rebuilt as tested ISC transforms in isc-transforms' },
-  { iiq: 'BeanShell rules', isc: 'Cloud rules and connector rules', mine: 'Correlation, build map, and provisioning rules across federal and telecom deployments' },
-  { iiq: 'Lifecycle events and workflows', isc: 'Lifecycle states and workflows', mine: 'Joiner, mover, and leaver flows, including access gated on completed training' },
-  { iiq: 'Roles, certifications, policies', isc: 'Roles, access profiles, certification campaigns', mine: '200+ business and 300+ IT roles, with event-based reviews on transfer' },
-  { iiq: 'Custom Java and REST integrations', isc: 'ISC REST APIs and SaaS connectors in TypeScript', mine: 'ISC Search API client in identity-mcp; React, TypeScript, and Node from startup work' },
+  { iiq: 'Applications and connectors', isc: 'Sources', where: 'Production' as Provenance, mine: '120+ applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services' },
+  { iiq: 'Identity mappings and attribute rules', isc: 'Identity profiles and transforms', where: 'Lab' as Provenance, mine: 'Attribute logic rebuilt as tested ISC transforms in isc-transforms' },
+  { iiq: 'BeanShell rules', isc: 'Cloud rules and connector rules', where: 'Production' as Provenance, mine: 'Correlation, build map, and provisioning rules across federal and telecom deployments' },
+  { iiq: 'Lifecycle events and workflows', isc: 'Lifecycle states and workflows', where: 'Production' as Provenance, mine: 'Joiner, mover, and leaver flows, including access gated on completed training' },
+  { iiq: 'Roles, certifications, policies', isc: 'Roles, access profiles, certification campaigns', where: 'Production' as Provenance, mine: '200+ business and 300+ IT roles, with event-based reviews on transfer' },
+  { iiq: 'Custom Java and REST integrations', isc: 'ISC REST APIs and SaaS connectors in TypeScript', where: 'Lab' as Provenance, mine: 'ISC Search API client in identity-mcp; React, TypeScript, and Node from startup work' },
 ];
 
 const work = [
-  {
-    title: 'Federal ICAM consulting',
-    detail: 'Senior SailPoint developer on a team of six for a federal agency. Built joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors, gated access on completed training through an LMS integration, and containerized IdentityIQ on Azure.',
-    outcome: 'Team of 6 · containerized IIQ on Azure',
-    flow: 'EASY DYNAMICS · 2023–NOW',
-  },
-  {
-    title: 'Governing GitHub service accounts and bots',
-    detail: 'Brought bots and tokens in GitHub Enterprise Cloud under SailPoint governance through direct REST API calls, with human access provisioned through Entra ID and Microsoft Graph.',
-    outcome: 'Owners and reviews for non-human identities',
-    flow: 'GITHUB REST · MICROSOFT GRAPH',
-  },
   {
     title: 'Role-based access from the ground up',
     detail: 'Designed the RBAC framework at an Alaska telecom and built the roles in IdentityIQ, with certification campaigns for roles, entitlements, and accounts, and event-based reviews when someone transfers or changes manager.',
@@ -745,6 +390,18 @@ const work = [
     detail: 'Connected and maintained applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services, with custom correlation and provisioning rules. Integrated IdentityIQ with Cherwell to open provisioning and deprovisioning tickets, and led the 8.1 and 8.2 upgrades.',
     outcome: '120+ applications · 2 major upgrades',
     flow: 'GCI · 2020–2023',
+  },
+  {
+    title: 'Training-gated onboarding for a federal agency',
+    detail: 'Senior SailPoint developer on a team of six for a federal agency. Built joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors, gated access on completed training through an LMS integration, and containerized IdentityIQ on Azure.',
+    outcome: 'Team of 6 · containerized IIQ on Azure',
+    flow: 'EASY DYNAMICS · 2023–NOW',
+  },
+  {
+    title: 'Governing GitHub service accounts and bots',
+    detail: 'Brought bots and tokens in GitHub Enterprise Cloud under SailPoint governance through direct REST API calls, with human access provisioned through Entra ID and Microsoft Graph.',
+    outcome: 'Owners and reviews for non-human identities',
+    flow: 'GITHUB REST · MICROSOFT GRAPH',
   },
 ];
 
@@ -800,9 +457,9 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#top"><span className="brand-mark">MP</span>Mark Petersen</a>
         <nav>
-          <a href="#projects">Projects</a>
-          <a href="#isc">IIQ → ISC</a>
           <a href="#work">Work</a>
+          <a href="#isc">IIQ → ISC</a>
+          <a href="#projects">Projects</a>
           <a href="#about">About</a>
           <a className="nav-contact" href="#contact">Contact</a>
         </nav>
@@ -811,45 +468,49 @@ function App() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="mono accent">IAM ENGINEER · ANCHORAGE, AK · REMOTE</p>
-          <h1>SailPoint engineer, <span className="hl">IIQ and Identity Security Cloud.</span></h1>
+          <h1>Senior SailPoint Engineer <span className="h1-sep">|</span> <span className="hl">IdentityIQ &amp; Identity Security Cloud</span></h1>
+          <ul className="proof-row" aria-label="Highlights from production IdentityIQ work">
+            {proof.map((p) => (
+              <li key={p.label}><strong>{p.figure}</strong><span>{p.label}</span></li>
+            ))}
+          </ul>
           <p className="hero-sub">Federal ICAM consulting at Easy Dynamics.</p>
           <p className="lede">Identity governance across Active Directory, Entra ID, and GitHub Enterprise, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
           <ul className="cert-row" aria-label="Certifications">
-            {certifications.map((c) => (
+            {certifications.filter((c) => c.status === 'earned').map((c) => (
               <li key={c.name} className={c.status === 'earned' ? 'cert-earned' : 'cert-progress'}>
                 <span aria-hidden="true">{c.status === 'earned' ? '✓' : '◷'}</span>
                 <span className="cert-name">{c.name}{c.status !== 'earned' && <em> · {c.status}</em>}</span>
               </li>
             ))}
           </ul>
+          {certifications.filter((c) => c.status !== 'earned').map((c) => (
+            <p key={c.name} className="cert-next">In progress: {c.name}</p>
+          ))}
           <div className="hero-actions">
             <a className="button" href={`mailto:${EMAIL}`}>Email me</a>
-            <a className="text-link" href="#projects">See the ISC projects →</a>
+            <ProfileLinks />
+            <a className="text-link" href="#work">See my work →</a>
           </div>
         </div>
-        <LifecycleRing />
       </section>
 
-      <section className="projects" id="projects">
+
+      <section className="work" id="work">
         <div className="section-head">
-          <p className="mono accent">01 · THINGS I BUILD</p>
-          <h2>Projects</h2>
+          <p className="mono accent">01 · DAY JOB</p>
+          <h2>Identity engineering</h2>
         </div>
-        <div className="project-grid">
-          {projects.map(({ id, flip, tag, title, blurb, stack, links: plinks, Visual }) => (
-            <article key={id} className={`project project-featured ${flip ? 'project-flip' : ''}`}>
-              <div className="project-visual"><Visual /></div>
-              <div className="project-body">
-                <p className="mono accent">{tag}</p>
-                <h3>{title}</h3>
-                <p>{blurb}</p>
-                <div className="chips">{stack.map((s) => <span key={s}>{s}</span>)}</div>
-                {plinks.length > 0 && (
-                  <div className="project-links">
-                    {plinks.map((l) => <a key={l.label} href={l.href}>{l.label} ↗</a>)}
-                  </div>
-                )}
+        <div className="work-list">
+          {work.map((w, i) => (
+            <article className="work-row" key={w.title}>
+              <span className="mono dim">0{i + 1}</span>
+              <div>
+                <h3>{w.title}</h3>
+                <p>{w.detail}</p>
+                <p className="outcome mono">{w.outcome}</p>
               </div>
+              <span className="mono flow"><ProvenanceBadge kind="Production" />{w.flow}</span>
             </article>
           ))}
         </div>
@@ -870,7 +531,7 @@ function App() {
             <div className="isc-row" role="row" key={r.isc}>
               <span role="cell" className="isc-iiq">{r.iiq}</span>
               <span role="cell" className="isc-isc"><span className="isc-arrow" aria-hidden="true">→</span>{r.isc}</span>
-              <span role="cell" className="isc-mine">{r.mine}</span>
+              <span role="cell" className="isc-mine"><ProvenanceBadge kind={r.where} scope={r.where === 'Production' ? 'IIQ' : 'ISC'} />{r.mine}</span>
             </div>
           ))}
         </div>
@@ -881,25 +542,31 @@ function App() {
         </article>
       </section>
 
-      <section className="work" id="work">
+      <section className="projects" id="projects">
         <div className="section-head">
-          <p className="mono accent">03 · DAY JOB</p>
-          <h2>Identity engineering</h2>
+          <p className="mono accent">03 · THINGS I BUILD</p>
+          <h2>Projects</h2>
         </div>
-        <div className="work-list">
-          {work.map((w, i) => (
-            <article className="work-row" key={w.title}>
-              <span className="mono dim">0{i + 1}</span>
-              <div>
-                <h3>{w.title}</h3>
-                <p>{w.detail}</p>
-                <p className="outcome mono">{w.outcome}</p>
+        <div className="project-grid">
+          {projects.map(({ id, provenance, flip, tag, title, blurb, stack, links: plinks, Visual }) => (
+            <article key={id} className={`project project-featured ${flip ? 'project-flip' : ''}`}>
+              <div className="project-visual"><Visual /></div>
+              <div className="project-body">
+                <p className="mono accent"><ProvenanceBadge kind={provenance} />{tag}</p>
+                <h3>{title}</h3>
+                <p>{blurb}</p>
+                <div className="chips">{stack.map((s) => <span key={s}>{s}</span>)}</div>
+                {plinks.length > 0 && (
+                  <div className="project-links">
+                    {plinks.map((l) => <a key={l.label} href={l.href}>{l.label} ↗</a>)}
+                  </div>
+                )}
               </div>
-              <span className="mono flow">{w.flow}</span>
             </article>
           ))}
         </div>
       </section>
+
 
       <section className="career" id="about">
         <div className="section-head">
@@ -936,6 +603,7 @@ function App() {
           <div className="contact-actions">
             <a className="button" href={`mailto:${EMAIL}?subject=SailPoint%20role`}>Write an email</a>
             <CopyEmail />
+            <ProfileLinks />
           </div>
           <p className="contact-more">
             <a href={GITHUB}>GitHub ↗</a>
