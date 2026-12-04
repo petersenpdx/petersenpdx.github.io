@@ -641,6 +641,32 @@ a local sandbox IIQ is allowed.`}</pre>
 
 const EMAIL = 'petersenpdx@gmail.com';
 const GITHUB = 'https://github.com/petersenpdx';
+// Leave empty to hide the button. Use a public résumé without a home address.
+const RESUME_URL = '';
+const LINKEDIN_URL = '';
+
+// Where an example comes from, so nobody has to guess where ISC was used.
+type Provenance = 'Production' | 'Lab' | 'Personal project';
+function ProvenanceBadge({ kind, scope }: { kind: Provenance; scope?: string }) {
+  const cls = kind === 'Production' ? 'prov-prod' : kind === 'Lab' ? 'prov-lab' : 'prov-personal';
+  return <span className={`prov ${cls}`}>{scope ? `${kind} · ${scope}` : kind}</span>;
+}
+
+function ProfileLinks() {
+  return (
+    <>
+      {RESUME_URL && <a className="button button-ghost" href={RESUME_URL}>View résumé</a>}
+      {LINKEDIN_URL && <a className="button button-ghost" href={LINKEDIN_URL}>LinkedIn</a>}
+    </>
+  );
+}
+
+// Headline proof, all from the GCI IdentityIQ work described under Work.
+const proof = [
+  { figure: '120+', label: 'applications connected and maintained' },
+  { figure: '200+ / 300+', label: 'business and IT roles built' },
+  { figure: '8.1 & 8.2', label: 'IdentityIQ upgrades led' },
+];
 
 const certifications = [
   { name: 'SailPoint Certified IdentityIQ Engineer', status: 'earned' },
@@ -651,6 +677,7 @@ const certifications = [
 const projects = [
   {
     id: 'identity-mcp',
+    provenance: 'Lab' as Provenance,
     flip: true,
     tag: 'OPEN SOURCE · ISC APIS · AI AGENTS',
     title: 'identity-mcp',
@@ -661,6 +688,7 @@ const projects = [
   },
   {
     id: 'agent-passport',
+    provenance: 'Personal project' as Provenance,
     flip: false,
     tag: 'PERSONAL PROJECT · AI AGENT GOVERNANCE · IIQ',
     title: 'Agent Passport',
@@ -671,6 +699,7 @@ const projects = [
   },
   {
     id: 'iiq-ai-sandbox',
+    provenance: 'Personal project' as Provenance,
     flip: true,
     tag: 'PERSONAL PROJECT · IDENTITYIQ · LOCAL AI',
     title: 'IIQ AI sandbox',
@@ -681,6 +710,7 @@ const projects = [
   },
   {
     id: 'isc-transforms',
+    provenance: 'Lab' as Provenance,
     flip: false,
     tag: 'OPEN SOURCE · ISC TRANSFORMS',
     title: 'isc-transforms',
@@ -691,6 +721,7 @@ const projects = [
   },
   {
     id: 'access-review',
+    provenance: 'Lab' as Provenance,
     flip: true,
     tag: 'OPEN SOURCE · CERTIFICATIONS · AI-ASSISTED',
     title: 'access-review',
@@ -701,6 +732,7 @@ const projects = [
   },
   {
     id: 'aquasite',
+    provenance: 'Personal project' as Provenance,
     flip: false,
     tag: 'PERSONAL PROJECT · FULL STACK',
     title: 'AquaSite',
@@ -713,27 +745,15 @@ const projects = [
 
 // IIQ experience mapped to its Identity Security Cloud counterpart.
 const iscMap = [
-  { iiq: 'Applications and connectors', isc: 'Sources', mine: '120+ applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services' },
-  { iiq: 'Identity mappings and attribute rules', isc: 'Identity profiles and transforms', mine: 'Attribute logic rebuilt as tested ISC transforms in isc-transforms' },
-  { iiq: 'BeanShell rules', isc: 'Cloud rules and connector rules', mine: 'Correlation, build map, and provisioning rules across federal and telecom deployments' },
-  { iiq: 'Lifecycle events and workflows', isc: 'Lifecycle states and workflows', mine: 'Joiner, mover, and leaver flows, including access gated on completed training' },
-  { iiq: 'Roles, certifications, policies', isc: 'Roles, access profiles, certification campaigns', mine: '200+ business and 300+ IT roles, with event-based reviews on transfer' },
-  { iiq: 'Custom Java and REST integrations', isc: 'ISC REST APIs and SaaS connectors in TypeScript', mine: 'ISC Search API client in identity-mcp; React, TypeScript, and Node from startup work' },
+  { iiq: 'Applications and connectors', isc: 'Sources', where: 'Production' as Provenance, mine: '120+ applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services' },
+  { iiq: 'Identity mappings and attribute rules', isc: 'Identity profiles and transforms', where: 'Lab' as Provenance, mine: 'Attribute logic rebuilt as tested ISC transforms in isc-transforms' },
+  { iiq: 'BeanShell rules', isc: 'Cloud rules and connector rules', where: 'Production' as Provenance, mine: 'Correlation, build map, and provisioning rules across federal and telecom deployments' },
+  { iiq: 'Lifecycle events and workflows', isc: 'Lifecycle states and workflows', where: 'Production' as Provenance, mine: 'Joiner, mover, and leaver flows, including access gated on completed training' },
+  { iiq: 'Roles, certifications, policies', isc: 'Roles, access profiles, certification campaigns', where: 'Production' as Provenance, mine: '200+ business and 300+ IT roles, with event-based reviews on transfer' },
+  { iiq: 'Custom Java and REST integrations', isc: 'ISC REST APIs and SaaS connectors in TypeScript', where: 'Lab' as Provenance, mine: 'ISC Search API client in identity-mcp; React, TypeScript, and Node from startup work' },
 ];
 
 const work = [
-  {
-    title: 'Federal ICAM consulting',
-    detail: 'Senior SailPoint developer on a team of six for a federal agency. Built joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors, gated access on completed training through an LMS integration, and containerized IdentityIQ on Azure.',
-    outcome: 'Team of 6 · containerized IIQ on Azure',
-    flow: 'EASY DYNAMICS · 2023–NOW',
-  },
-  {
-    title: 'Governing GitHub service accounts and bots',
-    detail: 'Brought bots and tokens in GitHub Enterprise Cloud under SailPoint governance through direct REST API calls, with human access provisioned through Entra ID and Microsoft Graph.',
-    outcome: 'Owners and reviews for non-human identities',
-    flow: 'GITHUB REST · MICROSOFT GRAPH',
-  },
   {
     title: 'Role-based access from the ground up',
     detail: 'Designed the RBAC framework at an Alaska telecom and built the roles in IdentityIQ, with certification campaigns for roles, entitlements, and accounts, and event-based reviews when someone transfers or changes manager.',
@@ -745,6 +765,18 @@ const work = [
     detail: 'Connected and maintained applications through AD, JDBC, Oracle EBS, Salesforce, SCIM, and web services, with custom correlation and provisioning rules. Integrated IdentityIQ with Cherwell to open provisioning and deprovisioning tickets, and led the 8.1 and 8.2 upgrades.',
     outcome: '120+ applications · 2 major upgrades',
     flow: 'GCI · 2020–2023',
+  },
+  {
+    title: 'Training-gated onboarding for a federal agency',
+    detail: 'Senior SailPoint developer on a team of six for a federal agency. Built joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors, gated access on completed training through an LMS integration, and containerized IdentityIQ on Azure.',
+    outcome: 'Team of 6 · containerized IIQ on Azure',
+    flow: 'EASY DYNAMICS · 2023–NOW',
+  },
+  {
+    title: 'Governing GitHub service accounts and bots',
+    detail: 'Brought bots and tokens in GitHub Enterprise Cloud under SailPoint governance through direct REST API calls, with human access provisioned through Entra ID and Microsoft Graph.',
+    outcome: 'Owners and reviews for non-human identities',
+    flow: 'GITHUB REST · MICROSOFT GRAPH',
   },
 ];
 
@@ -800,9 +832,9 @@ function App() {
       <header className="topbar">
         <a className="brand" href="#top"><span className="brand-mark">MP</span>Mark Petersen</a>
         <nav>
-          <a href="#projects">Projects</a>
-          <a href="#isc">IIQ → ISC</a>
           <a href="#work">Work</a>
+          <a href="#isc">IIQ → ISC</a>
+          <a href="#projects">Projects</a>
           <a href="#about">About</a>
           <a className="nav-contact" href="#contact">Contact</a>
         </nav>
@@ -811,45 +843,50 @@ function App() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <p className="mono accent">IAM ENGINEER · ANCHORAGE, AK · REMOTE</p>
-          <h1>SailPoint engineer, <span className="hl">IIQ and Identity Security Cloud.</span></h1>
+          <h1>Senior SailPoint Engineer <span className="h1-sep">|</span> <span className="hl">IdentityIQ &amp; Identity Security Cloud</span></h1>
+          <ul className="proof-row" aria-label="Highlights from production IdentityIQ work">
+            {proof.map((p) => (
+              <li key={p.label}><strong>{p.figure}</strong><span>{p.label}</span></li>
+            ))}
+          </ul>
           <p className="hero-sub">Federal ICAM consulting at Easy Dynamics.</p>
           <p className="lede">Identity governance across Active Directory, Entra ID, and GitHub Enterprise, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
           <ul className="cert-row" aria-label="Certifications">
-            {certifications.map((c) => (
+            {certifications.filter((c) => c.status === 'earned').map((c) => (
               <li key={c.name} className={c.status === 'earned' ? 'cert-earned' : 'cert-progress'}>
                 <span aria-hidden="true">{c.status === 'earned' ? '✓' : '◷'}</span>
                 <span className="cert-name">{c.name}{c.status !== 'earned' && <em> · {c.status}</em>}</span>
               </li>
             ))}
           </ul>
+          {certifications.filter((c) => c.status !== 'earned').map((c) => (
+            <p key={c.name} className="cert-next">In progress: {c.name}</p>
+          ))}
           <div className="hero-actions">
             <a className="button" href={`mailto:${EMAIL}`}>Email me</a>
-            <a className="text-link" href="#projects">See the ISC projects →</a>
+            <ProfileLinks />
+            <a className="text-link" href="#work">See my work →</a>
           </div>
         </div>
         <LifecycleRing />
       </section>
 
-      <section className="projects" id="projects">
+
+      <section className="work" id="work">
         <div className="section-head">
-          <p className="mono accent">01 · THINGS I BUILD</p>
-          <h2>Projects</h2>
+          <p className="mono accent">01 · DAY JOB</p>
+          <h2>Identity engineering</h2>
         </div>
-        <div className="project-grid">
-          {projects.map(({ id, flip, tag, title, blurb, stack, links: plinks, Visual }) => (
-            <article key={id} className={`project project-featured ${flip ? 'project-flip' : ''}`}>
-              <div className="project-visual"><Visual /></div>
-              <div className="project-body">
-                <p className="mono accent">{tag}</p>
-                <h3>{title}</h3>
-                <p>{blurb}</p>
-                <div className="chips">{stack.map((s) => <span key={s}>{s}</span>)}</div>
-                {plinks.length > 0 && (
-                  <div className="project-links">
-                    {plinks.map((l) => <a key={l.label} href={l.href}>{l.label} ↗</a>)}
-                  </div>
-                )}
+        <div className="work-list">
+          {work.map((w, i) => (
+            <article className="work-row" key={w.title}>
+              <span className="mono dim">0{i + 1}</span>
+              <div>
+                <h3>{w.title}</h3>
+                <p>{w.detail}</p>
+                <p className="outcome mono">{w.outcome}</p>
               </div>
+              <span className="mono flow"><ProvenanceBadge kind="Production" />{w.flow}</span>
             </article>
           ))}
         </div>
@@ -870,7 +907,7 @@ function App() {
             <div className="isc-row" role="row" key={r.isc}>
               <span role="cell" className="isc-iiq">{r.iiq}</span>
               <span role="cell" className="isc-isc"><span className="isc-arrow" aria-hidden="true">→</span>{r.isc}</span>
-              <span role="cell" className="isc-mine">{r.mine}</span>
+              <span role="cell" className="isc-mine"><ProvenanceBadge kind={r.where} scope={r.where === 'Production' ? 'IIQ' : 'ISC'} />{r.mine}</span>
             </div>
           ))}
         </div>
@@ -881,25 +918,31 @@ function App() {
         </article>
       </section>
 
-      <section className="work" id="work">
+      <section className="projects" id="projects">
         <div className="section-head">
-          <p className="mono accent">03 · DAY JOB</p>
-          <h2>Identity engineering</h2>
+          <p className="mono accent">03 · THINGS I BUILD</p>
+          <h2>Projects</h2>
         </div>
-        <div className="work-list">
-          {work.map((w, i) => (
-            <article className="work-row" key={w.title}>
-              <span className="mono dim">0{i + 1}</span>
-              <div>
-                <h3>{w.title}</h3>
-                <p>{w.detail}</p>
-                <p className="outcome mono">{w.outcome}</p>
+        <div className="project-grid">
+          {projects.map(({ id, provenance, flip, tag, title, blurb, stack, links: plinks, Visual }) => (
+            <article key={id} className={`project project-featured ${flip ? 'project-flip' : ''}`}>
+              <div className="project-visual"><Visual /></div>
+              <div className="project-body">
+                <p className="mono accent"><ProvenanceBadge kind={provenance} />{tag}</p>
+                <h3>{title}</h3>
+                <p>{blurb}</p>
+                <div className="chips">{stack.map((s) => <span key={s}>{s}</span>)}</div>
+                {plinks.length > 0 && (
+                  <div className="project-links">
+                    {plinks.map((l) => <a key={l.label} href={l.href}>{l.label} ↗</a>)}
+                  </div>
+                )}
               </div>
-              <span className="mono flow">{w.flow}</span>
             </article>
           ))}
         </div>
       </section>
+
 
       <section className="career" id="about">
         <div className="section-head">
@@ -936,6 +979,7 @@ function App() {
           <div className="contact-actions">
             <a className="button" href={`mailto:${EMAIL}?subject=SailPoint%20role`}>Write an email</a>
             <CopyEmail />
+            <ProfileLinks />
           </div>
           <p className="contact-more">
             <a href={GITHUB}>GitHub ↗</a>
