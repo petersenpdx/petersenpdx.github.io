@@ -286,11 +286,11 @@ function ProfileLinks() {
   );
 }
 
-// Headline proof, all from the GCI IdentityIQ work described under Work.
+// Headline proof from production IdentityIQ work (GCI and federal consulting).
 const proof = [
   { figure: '120+', label: 'applications connected and maintained' },
   { figure: '200+ / 300+', label: 'business and IT roles built' },
-  { figure: '8.1 & 8.2', label: 'IdentityIQ upgrades led' },
+  { figure: '8.1 → 8.5', label: 'IdentityIQ upgrades led' },
 ];
 
 const certifications = [
@@ -467,15 +467,15 @@ function App() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="mono accent">IAM ENGINEER · ANCHORAGE, AK · REMOTE</p>
-          <h1>Senior SailPoint Engineer <span className="h1-sep">|</span> <span className="hl">IdentityIQ &amp; Identity Security Cloud</span></h1>
+          <p className="mono accent">ANCHORAGE, AK · REMOTE</p>
+          <h1>IAM Engineer <span className="h1-sep">|</span> <span className="hl">SailPoint IdentityIQ &amp; Identity Security Cloud</span></h1>
           <ul className="proof-row" aria-label="Highlights from production IdentityIQ work">
             {proof.map((p) => (
               <li key={p.label}><strong>{p.figure}</strong><span>{p.label}</span></li>
             ))}
           </ul>
-          <p className="hero-sub">Federal ICAM consulting at Easy Dynamics.</p>
-          <p className="lede">Identity governance across Active Directory, Entra ID, and GitHub Enterprise, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
+          <p className="hero-sub">Federal ICAM consulting at Easy Dynamics, currently on an IdentityIQ to Identity Security Cloud migration in a regulated federal environment.</p>
+          <p className="lede">Joiner, mover, and leaver automation driven from HR, role-based access, and access reviews that hold up in an audit, across Active Directory, Entra ID, GitHub Enterprise, and SCIM and REST applications, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
           <ul className="cert-row" aria-label="Certifications">
             {certifications.filter((c) => c.status === 'earned').map((c) => (
               <li key={c.name} className={c.status === 'earned' ? 'cert-earned' : 'cert-progress'}>
