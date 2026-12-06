@@ -288,6 +288,7 @@ function ProfileLinks() {
 
 // Headline proof from production IdentityIQ work (GCI and federal consulting).
 const proof = [
+  { figure: '10K–15K', label: 'identities per environment governed' },
   { figure: '120+', label: 'applications connected and maintained' },
   { figure: '200+ / 300+', label: 'business and IT roles built' },
   { figure: '8.1 → 8.5', label: 'IdentityIQ upgrades led' },
