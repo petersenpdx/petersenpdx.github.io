@@ -300,6 +300,42 @@ const certifications = [
   { name: 'Claude Certified Architect – Foundations', status: 'in progress' },
 ];
 
+// Proof by area. Every line is already stated elsewhere on the site or confirmed by Mark.
+const proofAreas = [
+  {
+    title: 'Joiner, mover, leaver automation',
+    points: [
+      'HR-driven joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors',
+      'Access gated on completed training through an LMS integration',
+      'BeanShell correlation, build map, and provisioning rules in IdentityIQ',
+    ],
+  },
+  {
+    title: 'Governance',
+    points: [
+      'Certification campaigns for roles, entitlements, and accounts',
+      'Event-based reviews when someone transfers or changes manager',
+      'Owners and reviews for GitHub bots and tokens',
+    ],
+  },
+  {
+    title: 'Integrations',
+    points: [
+      'Active Directory, Entra ID, and Microsoft Graph',
+      'GitHub Enterprise Cloud, Oracle EBS, Salesforce, JDBC, SCIM, and web services',
+      'Cherwell ticketing for provisioning that cannot be automated',
+    ],
+  },
+  {
+    title: 'Leadership',
+    points: [
+      'Led IdentityIQ upgrades from 8.1 through 8.5',
+      'Designed the RBAC framework at an Alaska telecom',
+      'Senior developer on a six-person federal ICAM team; containerized IdentityIQ on Azure',
+    ],
+  },
+];
+
 const projects = [
   {
     id: 'identity-mcp',
@@ -496,6 +532,17 @@ function App() {
         </div>
       </section>
 
+
+      <section className="proof" aria-label="Experience by area">
+        <div className="proof-grid">
+          {proofAreas.map((area) => (
+            <article className="proof-card" key={area.title}>
+              <h2>{area.title}</h2>
+              <ul>{area.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className="work" id="work">
         <div className="section-head">
