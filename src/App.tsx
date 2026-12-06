@@ -317,7 +317,8 @@ const proofAreas = [
       'Certification campaigns for roles, entitlements, and accounts',
       'Event-based reviews when someone transfers or changes manager',
       'Owners and reviews for GitHub bots and tokens',
-      'Supported SOX and CMMI audits, closing 3–5 minor findings in each',
+      'Audit and compliance work under SOX, FedRAMP, CDM, ISO, and CMMI',
+      'Closed 3–5 minor findings in each SOX and CMMI audit',
     ],
   },
   {
@@ -325,7 +326,7 @@ const proofAreas = [
     points: [
       'Active Directory, Entra ID, and Microsoft Graph',
       'GitHub Enterprise Cloud, Oracle EBS, Salesforce, JDBC, SCIM, and web services',
-      'Privileged access tools: CyberArk, BeyondTrust, and Delinea',
+      'CyberArk, BeyondTrust, and Delinea privileged access tools connected to SailPoint',
       'ServiceNow ITSM and Cherwell ticketing for provisioning that cannot be automated',
     ],
   },
@@ -333,8 +334,9 @@ const proofAreas = [
     title: 'Leadership',
     points: [
       'Led IdentityIQ upgrades from 8.1 through 8.5',
-      'Lead SailPoint engineer at an Alaska telecom; designed its RBAC framework with application owners',
+      'Lead IAM engineer at an Alaska telecom; designed its RBAC framework with application owners',
       'Worked directly with the federal client on identity requirements',
+      'Built deployment pipelines and change management with Azure DevOps and GitHub',
       'Senior developer on a six-person federal ICAM team; containerized IdentityIQ on Azure',
     ],
   },
