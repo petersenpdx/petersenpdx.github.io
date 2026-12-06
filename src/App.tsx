@@ -296,6 +296,7 @@ const proof = [
 const certifications = [
   { name: 'SailPoint Certified IdentityIQ Engineer', status: 'earned' },
   { name: 'SailPoint Certified ISC Administrator', status: 'earned' },
+  { name: 'Microsoft Certified: Azure Fundamentals (AZ-900)', status: 'earned' },
   { name: 'Claude Certified Architect – Foundations', status: 'in progress' },
 ];
 
