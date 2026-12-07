@@ -286,17 +286,60 @@ function ProfileLinks() {
   );
 }
 
-// Headline proof, all from the GCI IdentityIQ work described under Work.
+// Headline proof from production IdentityIQ work (GCI and federal consulting).
 const proof = [
+  { figure: '10K–15K', label: 'identities per environment governed' },
   { figure: '120+', label: 'applications connected and maintained' },
   { figure: '200+ / 300+', label: 'business and IT roles built' },
-  { figure: '8.1 & 8.2', label: 'IdentityIQ upgrades led' },
+  { figure: '8.1 → 8.5', label: 'IdentityIQ upgrades led' },
 ];
 
 const certifications = [
   { name: 'SailPoint Certified IdentityIQ Engineer', status: 'earned' },
   { name: 'SailPoint Certified ISC Administrator', status: 'earned' },
+  { name: 'Microsoft Certified: Azure Fundamentals (AZ-900)', status: 'earned' },
   { name: 'Claude Certified Architect – Foundations', status: 'in progress' },
+];
+
+// Proof by area. Every line is already stated elsewhere on the site or confirmed by Mark.
+const proofAreas = [
+  {
+    title: 'Joiner, mover, leaver automation',
+    points: [
+      'HR-driven joiner, mover, and leaver workflows across AD, SCIM, REST, and flat-file connectors',
+      'Access gated on completed training through an LMS integration',
+      'BeanShell correlation, build map, and provisioning rules in IdentityIQ',
+    ],
+  },
+  {
+    title: 'Governance',
+    points: [
+      'Certification campaigns for roles, entitlements, and accounts',
+      'Event-based reviews when someone transfers or changes manager',
+      'Owners and reviews for GitHub bots and tokens',
+      'Audit and compliance work under SOX, FedRAMP, CDM, ISO, and CMMI',
+      'Closed 3–5 minor findings in each SOX and CMMI audit',
+    ],
+  },
+  {
+    title: 'Integrations',
+    points: [
+      'Active Directory, Entra ID, and Microsoft Graph',
+      'GitHub Enterprise Cloud, Oracle EBS, Salesforce, JDBC, SCIM, and web services',
+      'CyberArk, BeyondTrust, and Delinea privileged access tools connected to SailPoint',
+      'ServiceNow ITSM and Cherwell ticketing for provisioning that cannot be automated',
+    ],
+  },
+  {
+    title: 'Leadership',
+    points: [
+      'Led IdentityIQ upgrades from 8.1 through 8.5',
+      'Lead IAM engineer at an Alaska telecom; designed its RBAC framework with application owners',
+      'Worked directly with the federal client on identity requirements',
+      'Built deployment pipelines and change management with Azure DevOps and GitHub',
+      'Senior developer on a six-person federal ICAM team; containerized IdentityIQ on Azure',
+    ],
+  },
 ];
 
 const projects = [
@@ -467,15 +510,15 @@ function App() {
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <p className="mono accent">IAM ENGINEER · ANCHORAGE, AK · REMOTE</p>
-          <h1>Senior SailPoint Engineer <span className="h1-sep">|</span> <span className="hl">IdentityIQ &amp; Identity Security Cloud</span></h1>
+          <p className="mono accent">ANCHORAGE, AK · REMOTE</p>
+          <h1>IAM Engineer <span className="h1-sep">|</span> <span className="hl">SailPoint IdentityIQ &amp; Identity Security Cloud</span></h1>
           <ul className="proof-row" aria-label="Highlights from production IdentityIQ work">
             {proof.map((p) => (
               <li key={p.label}><strong>{p.figure}</strong><span>{p.label}</span></li>
             ))}
           </ul>
-          <p className="hero-sub">Federal ICAM consulting at Easy Dynamics.</p>
-          <p className="lede">Identity governance across Active Directory, Entra ID, and GitHub Enterprise, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
+          <p className="hero-sub">Federal ICAM consulting at Easy Dynamics, currently on an IdentityIQ to Identity Security Cloud migration in a regulated federal environment.</p>
+          <p className="lede">Joiner, mover, and leaver automation driven from HR, role-based access, and access reviews that hold up in an audit, across Active Directory, Entra ID, GitHub Enterprise, and SCIM and REST applications, for people and non-human identities. Off the clock I build apps and LLM agents to explore how to govern them.</p>
           <ul className="cert-row" aria-label="Certifications">
             {certifications.filter((c) => c.status === 'earned').map((c) => (
               <li key={c.name} className={c.status === 'earned' ? 'cert-earned' : 'cert-progress'}>
@@ -495,6 +538,17 @@ function App() {
         </div>
       </section>
 
+
+      <section className="proof" aria-label="Experience by area">
+        <div className="proof-grid">
+          {proofAreas.map((area) => (
+            <article className="proof-card" key={area.title}>
+              <h2>{area.title}</h2>
+              <ul>{area.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <section className="work" id="work">
         <div className="section-head">
