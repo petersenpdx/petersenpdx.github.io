@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shirt Size Helper privacy policy</title>
+  <style>
+    body { margin: 0; background: #f8faf8; color: #12211f; font: 16px/1.6 system-ui, sans-serif; }
+    main { max-width: 680px; margin: 0 auto; padding: 40px 20px 64px; }
+    h1 { font-size: 30px; line-height: 1.2; }
+    h2 { font-size: 20px; margin-top: 32px; }
+    li { margin: 6px 0; }
+    code { overflow-wrap: anywhere; }
+    a { color: #0b6b56; }
+  </style>
+</head>
+<body>
+  <main class="doc">
+<!-- Copy of PRIVACY.md in the shirt-size-extension repo; keep them in step. -->
+<h1>Shirt Size Helper privacy policy</h1>
+<p><em>Last updated: December 27, 2026</em></p>
+<p>Shirt Size Helper is a browser extension that reads size charts on store pages
+and tells you which sizes are likely to fit. This policy says what it does
+with data. The short version: everything about you stays in your browser, and
+the only thing that can ever leave it is a store&#x27;s size chart, and only if you
+turn on &quot;Help improve size charts&quot;.</p>
+<h2>What stays on your device</h2>
+<p>These are kept only in your browser&#x27;s local extension storage
+(<code>chrome.storage.local</code>). They are never sent to us or anyone else:</p>
+<ul>
+<li>Clothes you add as fitting you (type, brand, size, how it fits)</li>
+<li>Measurements you type in</li>
+<li>Purchases the extension noticed and your &quot;Did it fit?&quot; answers</li>
+<li>Your sharing setting</li>
+<li>Brand size charts read on pages you visited, so those brands show up in your own brand list (kept on your device whether or not sharing is on)</li>
+</ul>
+<p>&quot;Clear all my data&quot; on the setup page deletes all of it. Removing the
+extension deletes it too.</p>
+<p>To read size charts, the extension looks at the store page you are viewing.
+That reading happens in your browser. Page content, addresses and your
+browsing history are not stored and are not sent anywhere.</p>
+<h2>&quot;Help improve size charts&quot; (optional, off by default)</h2>
+<p>If you turn this on, then each time the extension reads a size chart on a
+store page, it sends that chart once to our database. A shared chart contains
+only:</p>
+<ul>
+<li>Brand name</li>
+<li>Item type (tee, long sleeve, jacket, pants, shorts, top or bottom)</li>
+<li>Whether it is a body or garment chart, its units, and how sleeves are measured</li>
+<li>Size labels and their measurements</li>
+<li>Extension version and the month (for example 2026-12)</li>
+</ul>
+<p>It never contains the page address, the website, the product name, anything
+you typed, your clothes or sizes, your purchases or fit answers, your name,
+email, account, or any user or device ID. Like any internet request, the
+connection reveals your IP address to our database host (Supabase), which may
+keep it in short-lived server logs. We do not store it with the charts.</p>
+<p>Because nothing in a shared chart identifies who sent it, we can&#x27;t find or
+delete a particular person&#x27;s submissions. Turning the switch off stops all
+future sharing right away.</p>
+<p>We use shared charts only to add brand size charts to the extension. A chart
+is published to all users only after at least 2 separate submissions match
+exactly. Published charts contain only brand and size data.</p>
+<h2>Community chart downloads</h2>
+<p>About once a day the extension downloads the list of published brand charts
+so new brands appear in the brand list. This download sends no information
+about you beyond what any web request does (your IP address, to the host).</p>
+<h2>What we don&#x27;t do</h2>
+<ul>
+<li>We don&#x27;t sell or rent data.</li>
+<li>We don&#x27;t use data for advertising, credit or lending decisions, or anything unrelated to size charts.</li>
+<li>We don&#x27;t let people read or download raw submissions; only the matched, published brand charts are public.</li>
+</ul>
+<h2>Service providers</h2>
+<p>Shared charts are stored with Supabase (supabase.com), which hosts our
+database.</p>
+<h2>Changes and contact</h2>
+<p>If this policy changes, the date at the top changes too, and anything that
+widens what is shared will require you to opt in again.</p>
+<p>Questions: <a href="mailto:petersenpdx@gmail.com">petersenpdx@gmail.com</a></p>
+  </main>
+</body>
+</html>
