@@ -223,21 +223,21 @@ function ReviewVisual() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Agent Passport and IIQ AI sandbox visuals                            */
+/* Aldgate and IIQ AI sandbox visuals                                   */
 /* ------------------------------------------------------------------ */
 
-function AgentPassportVisual() {
+function AldgateVisual() {
   return (
-    <a className="shot-visual" href="demos/agent-passport/">
+    <figure className="shot-visual">
       <img
-        src="img/agent-passport-console.webp"
+        src="img/aldgate-map.webp"
         width={1600}
-        height={1058}
+        height={1125}
         loading="lazy"
-        alt="Agent Passport review console: an HR onboarding agent's passport, entitlements, and denied tool calls"
+        alt="Aldgate page on sample data: a map of AI apps and the tools they reach, with three connections skipping the guard"
       />
-      <span className="shot-cta mono">OPEN THE LIVE DEMO →</span>
-    </a>
+      <a className="shot-cta mono" href="demos/agent-passport/">SEE THE GUARD CONSOLE DEMO →</a>
+    </figure>
   );
 }
 
@@ -355,15 +355,15 @@ const projects = [
     Visual: McpReplay,
   },
   {
-    id: 'agent-passport',
+    id: 'aldgate',
     provenance: 'Personal project' as Provenance,
     flip: false,
-    tag: 'PERSONAL PROJECT · AI AGENT GOVERNANCE · IIQ',
-    title: 'Agent Passport',
-    blurb: 'A guard that sits between AI agents and the MCP servers they use. Each agent gets a passport with an owner, sponsor, expiry, and entitlements that map to specific tools and argument rules, such as "standard users OU only, never admin groups." The guard holds the real credentials, logs every call, and denies anything the passport does not grant. Sub-agents can never hold more than their parent. A REST API lets IdentityIQ aggregate agents as accounts, so they can be requested, certified, and revoked like any other access.',
-    stack: ['Python', 'Model Context Protocol', 'SQLite audit log', 'REST API for IIQ'],
-    links: [{ label: 'Live demo, sample data', href: 'demos/agent-passport/' }],
-    Visual: AgentPassportVisual,
+    tag: 'AI AGENT GOVERNANCE · IIQ',
+    title: 'Aldgate',
+    blurb: 'Finds every tool the AI apps on a computer can reach, and puts a guard in front of them. It reads the settings of Claude Code, Cursor, Codex and other AI apps, maps each connection, flags the ones that skip the guard, and shows where passwords sit in plain text without showing the values. The guard gives each agent a passport with an owner, expiry and entitlements mapped to specific tools and argument rules, holds the real credentials, and logs every call. Sub-agents can never hold more than their parent, and a REST API lets IdentityIQ certify and revoke agents like any other account. Version 0.1, private and in testing; the SailPoint parts have not yet run live.',
+    stack: ['Python', 'Model Context Protocol', 'Local web page', 'SQLite audit log', 'REST API for IIQ'],
+    links: [{ label: 'Guard console demo, sample data', href: 'demos/agent-passport/' }],
+    Visual: AldgateVisual,
   },
   {
     id: 'iiq-ai-sandbox',
